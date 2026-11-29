@@ -9,6 +9,14 @@ const pageList = [
   ['contact', 'Contact Us'],
 ];
 
+const validEmail = (value) => /^[^\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(value);
+const validPhone = (value) => {
+  if (!value) return true;
+  if (!/^\+?[\d\s().-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15 && /[1-9]/.test(digits);
+};
+
 function currentRoute() {
   const route = window.location.hash.slice(1);
   return pageList.some(([id]) => id === route) ? route : 'home';
@@ -43,21 +51,30 @@ export default function App() {
     const form = document.querySelector('#contact-form');
     if (!form) return;
     const inputs = [...form.querySelectorAll('input, textarea')];
+    const messageField = form.elements.namedItem('message');
+    const characterCount = form.querySelector('.current-count');
+    const updateCharacterCount = () => { if (characterCount) characterCount.textContent = String(messageField.value.length); };
+    updateCharacterCount();
     const validate = (field) => {
       const error = field.parentElement.querySelector('.field-error');
       const value = field.value.trim();
       let message = '';
       if (field.required && !value) message = 'This field is required.';
       else if (field.name === 'fullName' && value.length < 2) message = 'Please enter your full name.';
-      else if (field.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = 'Enter a valid email address.';
+      else if (field.name === 'email' && !validEmail(value)) message = 'Enter a valid email address.';
+      else if (field.name === 'phone' && !validPhone(value)) message = 'Enter a valid phone number with 7 to 15 digits.';
       else if (field.name === 'subject' && value.length < 2) message = 'Please add a subject.';
       else if (field.name === 'message' && value.length < 10) message = 'Please write at least 10 characters.';
+      else if (field.name === 'message' && value.length > 2000) message = 'Keep your message under 2000 characters.';
       field.setAttribute('aria-invalid', String(Boolean(message)));
       error.textContent = message;
       return !message;
     };
     const onBlur = (event) => validate(event.target);
-    const onInput = (event) => { if (event.target.hasAttribute('aria-invalid')) validate(event.target); };
+    const onInput = (event) => {
+      if (event.target.hasAttribute('aria-invalid')) validate(event.target);
+      if (event.target.name === 'message') updateCharacterCount();
+    };
     const onSubmit = async (event) => {
       event.preventDefault();
       setFormState({ loading: false, message: '', kind: '' });
@@ -76,9 +93,10 @@ export default function App() {
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.message || 'We couldn’t send your message right now. Please try again shortly.');
         form.reset();
+        updateCharacterCount();
         inputs.forEach((field) => field.removeAttribute('aria-invalid'));
         form.querySelectorAll('.field-error').forEach((error) => { error.textContent = ''; });
-        setFormState({ loading: false, message: 'Thanks for reaching out. Your message has been sent, and our team will be in touch.', kind: 'success' });
+        setFormState({ loading: false, message: result.message || 'Thanks for reaching out. Your message has been sent, and our team will be in touch.', kind: 'success' });
       } catch (error) {
         setFormState({ loading: false, message: error instanceof TypeError ? 'We couldn’t reach our server. Please check your connection and try again.' : error.message, kind: 'error' });
       }

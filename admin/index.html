@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173b35" />
+  <title>Northline Admin — Enquiries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="/" aria-label="Northline home"><span class="brand-mark">N</span><span>NORTHLINE</span></a>
+    <div class="admin-tag"><span class="status-dot"></span> PRIVATE ADMIN</div>
+  </header>
+  <main class="admin-main">
+    <section class="login-panel" id="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">NORTHLINE / INTERNAL</p>
+      <h1 id="login-title">Good to see you.</h1>
+      <p class="panel-intro">Sign in to review contact enquiries and download the workbook.</p>
+      <form id="login-form" autocomplete="on">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <p id="login-message" class="feedback" role="alert" aria-live="polite"></p>
+        <button class="primary-button" type="submit"><span>Sign in</span><span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+
+    <section class="dashboard is-hidden" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">NORTHLINE / CONTACT LOG</p><h1 id="dashboard-title">Enquiries</h1><p class="panel-intro">Recent messages from the website contact form.</p></div>
+        <div class="dashboard-actions"><button class="secondary-button" id="refresh-button" type="button">Refresh</button><a class="primary-button download-button" href="/api/admin/download"><span>Download Excel</span><span aria-hidden="true">↓</span></a><button class="text-button" id="logout-button" type="button">Sign out</button></div>
+      </div>
+      <div class="summary-bar"><span><strong id="total-count">0</strong> total enquiries</span><span id="shown-count">Showing latest enquiries</span></div>
+      <div class="table-card">
+        <div id="table-message" class="table-message is-hidden" role="status"></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th><th>Actions</th></tr></thead>
+            <tbody id="enquiry-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="privacy-note">Contact details are visible only to signed-in admins. The Excel download contains the full enquiry log.</p>
+    </section>
+  </main>
+  <script src="./admin.js" defer></script>
+</body>
+</html>
